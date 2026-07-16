@@ -1,0 +1,20 @@
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# Jupyter runtime state
+.ipynb_checkpoints/
+
+# Generated experiment artifacts
+outputs/
+runs/
+checkpoints/
+logs/
+*.log
+
+# Operating-system files
+.DS_Store
+Thumbs.db

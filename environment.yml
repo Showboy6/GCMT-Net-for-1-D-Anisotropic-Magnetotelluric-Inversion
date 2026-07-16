@@ -1,0 +1,19 @@
+name: PytorchGPU
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10.13
+  - pytorch=2.1.2
+  - torchvision=0.16.2
+  - torchaudio=2.1.2
+  - pytorch-cuda=11.8
+  - numpy=1.26.3
+  - scipy=1.12.0
+  - pandas=2.2.1
+  - matplotlib=3.8.2
+  - joblib=1.3.2
+  - fsspec
+  - ipykernel=6.28.0
+  - jupyterlab
