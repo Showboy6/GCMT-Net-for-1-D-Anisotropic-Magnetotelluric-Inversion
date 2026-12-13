@@ -1,3 +1,4 @@
+# Track GCMT-Net arrays, model weights and compressed datasets with Git LFS.
 *.npy filter=lfs diff=lfs merge=lfs -text
 *.pth filter=lfs diff=lfs merge=lfs -text
 *.rar filter=lfs diff=lfs merge=lfs -text

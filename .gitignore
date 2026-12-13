@@ -8,7 +8,7 @@ __pycache__/
 # Jupyter runtime state
 .ipynb_checkpoints/
 
-# Generated experiment artifacts
+# Generated GCMT-Net outputs, checkpoints and logs
 outputs/
 runs/
 checkpoints/
