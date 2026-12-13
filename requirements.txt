@@ -1,4 +1,4 @@
-# Reference Python package versions from the PytorchGPU environment.
+# Python packages for GCMT-Net training and evaluation.
 # For CUDA 11.8 reproduction on Windows, prefer: conda env create -f environment.yml
 numpy==1.26.3
 scipy==1.12.0

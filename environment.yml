@@ -1,3 +1,4 @@
+# Conda environment for the GCMT-Net notebooks on Windows with CUDA 11.8.
 name: PytorchGPU
 channels:
   - pytorch
