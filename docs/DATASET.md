@@ -1,4 +1,4 @@
-# Synthetic data and model weights
+# GCMT-Net synthetic data and model weights
 
 Extract `data/Synthetic_Samples.rar` into `data/` with a RAR-compatible utility. The four arrays occupy about 2.93 GiB. All paths in the following table are relative to `data/`.
 

@@ -30,7 +30,7 @@ Fig. 15 pools squared errors over both components, all depths and all stations b
 
 ## Train a model
 
-1. Run **04_PCMT_Net_train.ipynb** with `QUICK_CHECK = True` for two updates on 128 training rows and a check on 128 validation rows. The output directory ends in `_check`. These weights are for testing the training workflow only.
+1. Run **04_GCMT_Net_train.ipynb** with `QUICK_CHECK = True` for two updates on 128 training rows and a check on 128 validation rows. The output directory ends in `_check`. These weights are for testing the training workflow only.
 2. Set `QUICK_CHECK = False` to use all 409,600 training rows and 102,400 validation rows. Choose `CONDITION` from `curve`, `layered`, and `mixed`. For the three independent runs of each condition, use `SEED` values 42, 43 and 44 in separate runs.
 3. To evaluate a trained model, set `RUN = Path("runs/mixed_seed42")` in 05 or point it to the appropriate run directory. Each run has its own `best.pth` and `normalization.json`.
 
