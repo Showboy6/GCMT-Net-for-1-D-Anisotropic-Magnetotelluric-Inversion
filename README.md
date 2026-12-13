@@ -2,11 +2,29 @@
 
 **1-D anisotropic magnetotelluric inversion based on geostatistically consistent data**
 
-GCMT-Net uses a Transformer encoder to estimate two principal resistivity profiles from the apparent resistivities and phases at a single station. Paired Gaussian random fields supply spatially correlated training samples. Each station is modeled and inverted independently.
+GCMT-Net is a Transformer-based network for 1-D magnetotelluric inversion in media with principal-axis anisotropy. The proposed data generation framework integrates geostatistical consistency and structure-preserving layered parameterization to generate smooth and layered training samples. GCMT-Net independently recovers the two principal resistivity profiles at each station from apparent resistivity and phase responses.
+
+## Dataset overview
+
+| Dataset | Training | Validation | Testing | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Smooth | 409,600 | 51,200 | 51,200 | 512,000 |
+| Layered | 409,600 | 51,200 | 51,200 | 512,000 |
+
+Each training run uses 409,600 samples. The mixed training set contains 204,800 smooth and 204,800 layered samples. All three training configurations share the same validation and test sets, each with 102,400 samples.
+
+## Pretrained model and dataset
+
+| Download | Description | Size |
+| --- | --- | ---: |
+| [new003.pth](https://media.githubusercontent.com/media/Showboy6/PCMT-Net-for-1-D-Anisotropic-Magnetotelluric-Inversion/main/new003.pth) | Pretrained GCMT-Net weights | 8.91 MiB |
+| [样本数据.rar](https://media.githubusercontent.com/media/Showboy6/PCMT-Net-for-1-D-Anisotropic-Magnetotelluric-Inversion/main/data/%E6%A0%B7%E6%9C%AC%E6%95%B0%E6%8D%AE.rar) | Synthetic datasets, split indices and normalization parameters | 1.44 GiB |
+
+Save `new003.pth` in the repository root and `样本数据.rar` in `data/`. GitHub's **Download ZIP** may contain Git LFS pointers for these files. If so, replace them using the download links above.
 
 ## Evaluate the released model
 
-1. Obtain the repository and the two large files. For a Git checkout, install [Git LFS](https://git-lfs.com/) and run `git lfs pull` in the repository root. GitHub's **Download ZIP** may contain only pointers. In that case, download the actual files from the file pages for [new003.pth](new003.pth) and [样本数据.rar](data/样本数据.rar), or use a Git LFS checkout.
+1. Download the repository and the two files above. If you cloned the repository with Git, install [Git LFS](https://git-lfs.com/) and run `git lfs pull` in the repository root to fetch both files.
 2. Extract `data/样本数据.rar` directly into `data/`. Check that `data/normalization.json` and `data/curve/X_all.npy` exist.
 3. From the repository root, create the environment once and start JupyterLab.
 
