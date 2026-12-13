@@ -1,55 +1,43 @@
-# Reproducibility Runbook
+# Reproducing the GCMT-Net experiments
 
-## Scope
+Run notebooks from the repository root in the environment described in [README.md](../README.md). The reference runs used Python 3.10.13, NumPy 1.26.3, PyTorch 2.1.2, CUDA 11.8 and an NVIDIA GeForce RTX 4090 Laptop GPU. CPU inference is supported. Floating-point results may vary across devices and software versions.
 
-This runbook documents the current notebook-based workflow without changing its
-research logic. It is intended to make the supplied data, checkpoint, and
-notebooks easier to inspect and rerun.
+## Check the supplied weights
 
-## Prerequisites
+Run **05_Test_Experience.ipynb** with `RUN = None`. It loads `new003.pth` and `data/normalization.json`. These belong to the mixed training run with seed 42 and its lowest validation MSE at epoch 284. The default evaluation uses the 102,400 held-out profiles, in batches of 1,024.
 
-1. Create or activate the `PytorchGPU` Conda environment from `environment.yml`.
-2. Select the `PytorchGPU` kernel in Jupyter.
-3. Start Jupyter from the repository root so every relative path resolves beside
-   the notebooks.
-4. Confirm the following root-level files exist before running notebooks 03-05:
-   `MT1D_Forward.py`, `X_all.npy`, `Y_all.npy`, and `new003.pth`.
+The network sees one sequence of 64 frequencies per station. Invert the output scaling and exponentiate before calculating errors. Each RMSE, MAE and MAPE is computed over 64 depths for one station and one principal direction. The table aggregates these per-profile errors. RMSE and MAE are in Ω m.
 
-## Notebook Contracts
+| Profiles | Component | Mean RMSE | Median RMSE | Mean MAE | Mean MAPE (%) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Smooth | ρxx | 19.257495 | 14.843121 | 14.150114 | 3.626794 |
+| Smooth | ρyy | 19.919386 | 15.497595 | 14.748658 | 4.116410 |
+| Layered | ρxx | 11.111303 | 4.075368 | 6.547618 | 2.181895 |
+| Layered | ρyy | 10.896970 | 4.103058 | 6.463178 | 2.454089 |
 
-| Notebook | Reads | Produces / purpose |
-| --- | --- | --- |
-| `01_Generation_and_pairing_of_GRF_samples.ipynb` | Its configured working directory | GRF arrays, pairing outputs, and `Y_all_10000.npy` |
-| `02_Structure-Preserving_Layered_Parameterization.ipynb` | `Y_all_10000.npy` | `Y_layered_10000.npy` and layer-count outputs |
-| `03_Parallel Frequency-wise Forward Computation.ipynb` | `MT1D_Forward.py` and its configured `model_data.npy` | `X_all.npy` and `Y_all.npy` |
-| `04_PCMT_Net_train.ipynb` | `X_all.npy`, `Y_all.npy` | `new003.pth` |
-| `05_Test_Experience.ipynb` | `X_all.npy`, `Y_all.npy`, `new003.pth` | Evaluation tables and plots in the notebook output |
+These values describe one checkpoint. The paper combines three independent training runs where indicated. The selected example line (ID 6855) affects the section plots only.
 
-The data-generation notebooks use different intermediate filenames. They are
-research modules rather than a fully parameterized one-click pipeline. Check and
-adapt their configured paths and filenames before regenerating the dataset.
+## Relative noise experiment
 
-## Minimal Smoke Checks
+Set `RUN_NOISE = True` in 05 and rerun all cells. For each raw response value x, compute x(1 + pZ), where Z is an independent standard normal deviate and p is 0, 0.03, 0.05 or 0.10. The noise sequence is fixed by field pair, representation and noise level. Apply a floor of 1e-12 before taking natural logarithms. Apply training ranges and clip the normalized inputs to [0, 1] for all four noise levels, including the 0% control. The standard clean comparison above uses unclipped inputs.
 
-Run the following in the activated `PytorchGPU` environment from the repository
-root before opening a long experiment:
+Fig. 15 pools squared errors over both components, all depths and all stations before taking the square root. The reference values are in Ω m.
 
-```powershell
-python -c "import numpy, scipy, pandas, matplotlib, joblib, torch; print(torch.__version__); print(torch.cuda.is_available())"
-python -c "import numpy as np; print(np.load('X_all.npy', mmap_mode='r').shape); print(np.load('Y_all.npy', mmap_mode='r').shape)"
-python -c "import MT1D_Forward; print('MT1D_Forward import OK')"
-```
+| Profiles | 0% | 3% | 5% | 10% |
+| --- | ---: | ---: | ---: | ---: |
+| Smooth | 26.0026 | 56.3587 | 84.8300 | 142.3523 |
+| Layered | 20.5706 | 75.3217 | 106.9270 | 167.2268 |
 
-Expected array shapes are `(512000, 4, 64)` and `(512000, 2, 64)`.
+## Train a model
 
-## Known Reproducibility Boundaries
+1. Run **04_PCMT_Net_train.ipynb** with `QUICK_CHECK = True` for two updates on 128 training rows and a check on 128 validation rows. The output directory ends in `_check`. These weights are for testing the training workflow only.
+2. Set `QUICK_CHECK = False` to use all 409,600 training rows and 102,400 validation rows. Choose `CONDITION` from `curve`, `layered`, and `mixed`. For the three independent runs of each condition, use `SEED` values 42, 43 and 44 in separate runs.
+3. To evaluate a trained model, set `RUN = Path("runs/mixed_seed42")` in 05 or point it to the appropriate run directory. Each run has its own `best.pth` and `normalization.json`.
 
-- The training notebook normalizes response channels by two channel groups,
-  whereas the evaluation notebook normalizes all response channels globally.
-- The training notebook uses all supplied rows and does not write a persisted
-  train/validation/test partition.
-- The test notebook evaluates configured groups and noise scenarios, but the
-  resulting values are not a substitute for a separately defined held-out test
-  protocol.
+Fit the min–max ranges on log-transformed training values only. Channels 0 and 2 share one range and channels 1 and 3 share another. Both target components share a single log-resistivity range. The encoder has three layers, eight heads, a width of 192 and dropout 0.03. Training uses MSE, batch size 64 and AdamW with learning rate 0.0003 and weight decay 0.00001. The first 100 epochs use StepLR with a 50-epoch interval and factor 0.9. The remaining 200 epochs use cosine annealing to 0.00001. Keep the checkpoint with the lowest normalized validation MSE.
 
-Keep these boundaries explicit in reports, figures, and future README updates.
+## Small generation example
+
+Run **01**, **02** and **03** in sequence. With the default seed 20261107, notebook 01 generates a pool of 128 Gaussian random fields. Notebook 02 selects the first accepted pair after structure-preserving layered parameterization with a 50 Ω m merging threshold. Notebook 03 computes the 1-D forward responses at each station independently. The outputs under `demo/` correspond to the zero-based slice `[256000:256064]` of each released X and Y array.
+
+The example illustrates the generation procedure for one survey line. For full training and evaluation, use the [released arrays and fixed selections](DATASET.md).

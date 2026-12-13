@@ -1,57 +1,51 @@
-# Dataset and Artifact Contract
+# Synthetic data and model weights
 
-## Local Artifacts
+Extract `data/样本数据.rar` into `data/` with a RAR-compatible utility. The four arrays occupy about 2.93 GiB. All paths in the following table are relative to `data/`.
 
-| File | Purpose | Shape / format | Size |
-| --- | --- | --- | ---: |
-| `X_all.npy` | MT response inputs, not uploaded by default | `(512000, 4, 64)`, `float64` | 1000 MiB |
-| `Y_all.npy` | Anisotropic resistivity targets, not uploaded by default | `(512000, 2, 64)`, `float64` | 500 MiB |
-| `new003.pth` | PCMT-Net state dictionary | PyTorch checkpoint | 8.9 MiB |
-| `样本数据.rar` | Compressed sample-data archive | RAR archive | 648 MiB |
-| `MT1D_Forward.py` | 1-D anisotropic MT forward solver | Python module | source |
+| File | Contents |
+| --- | --- |
+| `curve/X_all.npy`, `layered/X_all.npy` | Each contains 512,000 responses of shape (4, 64), float64 |
+| `curve/Y_all.npy`, `layered/Y_all.npy` | Each contains 512,000 resistivity profiles of shape (2, 64), float64 |
+| `curve/indices.npz`, `layered/indices.npz`, `mixed/indices.npz` | Fixed selections and splits for the three training conditions |
+| `normalization.json` | Training ranges for the supplied mixed-training checkpoint |
 
-The NumPy arrays together hold 512,000 paired samples. They must be generated or
-obtained separately before training or evaluation. The evaluation notebook groups
-them as 8,000 groups of 64 samples; this grouping is part of the current
-evaluation code and is not a stored train/test split.
+The two representations share the same underlying 8,000 pairs of 2-D resistivity fields. Each pair contributes 64 stations. The archive contains synthetic data only. The Dachaidan field data cannot be redistributed.
 
-## Tensor Semantics
+## Array conventions
 
-`X_all.npy` is a three-dimensional response tensor. The existing repository
-description identifies its four channels as apparent resistivity and phase in the
-`xy` and `yx` polarization modes. The training notebook groups channels 0 and 2
-as apparent-resistivity channels and channels 1 and 3 as phase channels.
+Each row of X contains apparent resistivity (Ω m) and phase (degrees) for xy, followed by the corresponding values for yx. The 64 frequencies are logarithmically spaced from 0.01 to 10,000 Hz. The two rows of each target are the principal resistivities ρxx and ρyy (Ω m) at 64 depths. The bottom layer extends to a half-space. Notebook 03 specifies the depth grid.
 
-`Y_all.npy` is a two-channel resistivity tensor. The existing repository
-description identifies the two channels as the resistivity distributions in the
-X and Y directions. Both inputs and targets use 64 sequence positions.
+## Selections and splits
 
-## Preprocessing Used by the Notebooks
+The split keeps all 64 stations and both representations of a field pair together. Each representation has 409,600 training candidates, 51,200 validation profiles and 51,200 test profiles. Only the training selection varies across conditions.
 
-The training notebook applies `log` followed by Min-Max normalization:
+| Training condition | Smooth training | Layered training | Common validation | Common test |
+| --- | ---: | ---: | ---: | ---: |
+| curve | 409,600 | 0 | 102,400 | 102,400 |
+| layered | 0 | 409,600 | 102,400 | 102,400 |
+| mixed | 204,800 | 204,800 | 102,400 | 102,400 |
 
-- `X_all.npy`: one Min-Max range shared by channels 0 and 2, and another shared
-  by channels 1 and 3.
-- `Y_all.npy`: one global Min-Max range across both target channels.
-- Both tensors are transposed from `(N, C, L)` to `(N, L, C)` before entering the
-  Transformer.
+For mixed training, each of the 6,400 training pairs supplies 32 smooth columns and the 32 complementary layered columns. The validation and test sets each contain both representations of all 64 stations from 800 separate pairs.
 
-The evaluation notebook currently computes a single global Min-Max range for all
-four input channels. This is different from the training notebook. Do not use the
-reported evaluation values as a training-equivalent benchmark until the same
-input transform is used by both stages.
+Each index file describes 614,400 selected entries. The split indices address `sample_ids`, which in turn address the source arrays. For example, the following code selects the smooth test rows.
 
-## Storage and Git LFS
+```python
+import numpy as np
 
-The full local artifact set is approximately 2.16 GiB. Binary arrays, checkpoints,
-and archives must not be committed as ordinary Git blobs. The root
-`.gitattributes` configures Git LFS for `.npy`, `.pth`, and `.rar` files.
-
-When cloning an LFS-enabled repository, retrieve the binary objects explicitly:
-
-```powershell
-git lfs pull
+with np.load("data/mixed/indices.npz", allow_pickle=False) as split:
+    ids = split["sample_ids"][split["test_idx"]]
+kind, row = np.divmod(ids, 512_000)
+smooth_test_rows = row[kind == 0]
+assert len(smooth_test_rows) == 51_200
 ```
 
-Before training or evaluation, verify that the arrays are actual NumPy files and
-not small Git LFS pointer text files.
+Kind 0 denotes smooth profiles and kind 1 denotes layered profiles. Within either array, `row // 64` identifies the field pair and `row % 64` identifies its station, both zero-based.
+
+## Released files
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `data/样本数据.rar` | 1,545,610,680 | `9fa8844fb95866f47530102905e878e8df6b6c9dac9079559bd7848369891f68` |
+| `new003.pth` | 9,347,328 | `592b23557b4ef8ec45e474d5c87688c1955a90353b274b9bb898f70306e6c705` |
+
+On Windows, use `Get-FileHash -Algorithm SHA256 .\new003.pth, .\data\样本数据.rar` to check the files. A file of about 130 bytes is a Git LFS pointer.
