@@ -1,6 +1,6 @@
 # Synthetic data and model weights
 
-Extract `data/样本数据.rar` into `data/` with a RAR-compatible utility. The four arrays occupy about 2.93 GiB. All paths in the following table are relative to `data/`.
+Extract `data/Synthetic_Samples.rar` into `data/` with a RAR-compatible utility. The four arrays occupy about 2.93 GiB. All paths in the following table are relative to `data/`.
 
 | File | Contents |
 | --- | --- |
@@ -45,7 +45,7 @@ Kind 0 denotes smooth profiles and kind 1 denotes layered profiles. Within eithe
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `data/样本数据.rar` | 1,545,610,680 | `9fa8844fb95866f47530102905e878e8df6b6c9dac9079559bd7848369891f68` |
+| `data/Synthetic_Samples.rar` | 1,545,610,680 | `9fa8844fb95866f47530102905e878e8df6b6c9dac9079559bd7848369891f68` |
 | `new003.pth` | 9,347,328 | `592b23557b4ef8ec45e474d5c87688c1955a90353b274b9bb898f70306e6c705` |
 
-On Windows, use `Get-FileHash -Algorithm SHA256 .\new003.pth, .\data\样本数据.rar` to check the files. A file of about 130 bytes is a Git LFS pointer.
+On Windows, use `Get-FileHash -Algorithm SHA256 .\new003.pth, .\data\Synthetic_Samples.rar` to check the files. A file of about 130 bytes is a Git LFS pointer.

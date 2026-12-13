@@ -18,14 +18,14 @@ Each training run uses 409,600 samples. The mixed training set contains 204,800 
 | Download | Description | Size |
 | --- | --- | ---: |
 | [new003.pth](https://media.githubusercontent.com/media/Showboy6/PCMT-Net-for-1-D-Anisotropic-Magnetotelluric-Inversion/main/new003.pth) | Pretrained GCMT-Net weights | 8.91 MiB |
-| [样本数据.rar](https://media.githubusercontent.com/media/Showboy6/PCMT-Net-for-1-D-Anisotropic-Magnetotelluric-Inversion/main/data/%E6%A0%B7%E6%9C%AC%E6%95%B0%E6%8D%AE.rar) | Synthetic datasets, split indices and normalization parameters | 1.44 GiB |
+| [Synthetic_Samples.rar](https://media.githubusercontent.com/media/Showboy6/PCMT-Net-for-1-D-Anisotropic-Magnetotelluric-Inversion/main/data/Synthetic_Samples.rar) | Synthetic datasets, split indices and normalization parameters | 1.44 GiB |
 
-Save `new003.pth` in the repository root and `样本数据.rar` in `data/`. GitHub's **Download ZIP** may contain Git LFS pointers for these files. If so, replace them using the download links above.
+Save `new003.pth` in the repository root and `Synthetic_Samples.rar` in `data/`. GitHub's **Download ZIP** may contain Git LFS pointers for these files. If so, replace them using the download links above.
 
 ## Evaluate the released model
 
 1. Download the repository and the two files above. If you cloned the repository with Git, install [Git LFS](https://git-lfs.com/) and run `git lfs pull` in the repository root to fetch both files.
-2. Extract `data/样本数据.rar` directly into `data/`. Check that `data/normalization.json` and `data/curve/X_all.npy` exist.
+2. Extract `data/Synthetic_Samples.rar` directly into `data/`. Check that `data/normalization.json` and `data/curve/X_all.npy` exist.
 3. From the repository root, create the environment once and start JupyterLab.
 
 ```powershell
