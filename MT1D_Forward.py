@@ -1,4 +1,4 @@
-# MT1D_forward_smart_full.py
+# 1-D anisotropic MT forward solver for the GCMT-Net synthetic profiles.
 import numpy as np
 import math
 import time
